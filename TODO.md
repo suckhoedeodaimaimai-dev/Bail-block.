@@ -1,0 +1,43 @@
+# TODO — Bell Clock
+
+- [x] **Big Ben, khung giờ hoạt động và kênh âm thanh dễ tiếp cận**
+  - Có lựa chọn tiếng chuông Big Ben trong nhóm chuông; mỗi giờ gõ đúng số lần theo giờ địa phương, sau đó mới phát giọng đọc giờ/lời chào.
+  - Có lựa chọn radio riêng cho giờ bắt đầu và kết thúc hằng ngày, có nhãn/trạng thái TalkBack. Giờ đầu và cuối đều nằm trong khung; khung hỗ trợ qua nửa đêm. Chọn cùng giờ ở hai đầu để chỉ báo tại giờ đó.
+  - Có kênh Android dạng radio: Đa phương tiện, Nhạc chuông hoặc Báo thức. Kênh chọn áp dụng cho cả âm chuông lẫn lời đọc; các lựa chọn được lưu trong cài đặt Android.
+  - Nguồn tiếng gõ Big Ben: “12 Noon Hour Bell Strike” của theblockofsound235 trên Freesound, CC BY 4.0. Một tiếng gõ được trích và chuyển MP3 sang WAV mono 24 kHz; ghi công cùng liên kết giấy phép có trong ứng dụng và `assets/sounds/ATTRIBUTION.md`.
+  - Bằng chứng source: `pnpm check`, `pnpm lint`, `pnpm test` đều đạt ở checkpoint trước; Expo prebuild đã chép đủ 22 WAV vào `android/app/src/main/res/raw`, bao gồm `big_ben.wav`.
+- [x] **Đọc rõ A.M./P.M. bằng giọng tiếng Anh ngoại tuyến**
+  - Sau câu đọc giờ bằng tiếng Anh, phát thêm “A M” cho giờ 00–11 và “P M” cho giờ 12–23, kể cả nửa đêm và buổi trưa.
+  - Hai tệp WAV đóng gói sẵn bằng giọng Charon; không dùng Android Text-to-Speech hay cần Internet. Kênh chọn áp dụng cho cả phần đọc hậu tố.
+  - Bằng chứng source: unit test xác nhận 5 giờ sáng, 5 giờ chiều, nửa đêm và 12 giờ trưa; Expo prebuild chép `am.wav` và `pm.wav` giống hệt tệp nguồn. Clip mới cùng tên giọng Charon nhưng do tạo ở phiên khác nên sắc thái có thể khác nhẹ so với bản ghi cũ.
+- [x] **Lựa chọn tiếng Anh hoặc tiếng Việt với WAV ngoại tuyến**
+  - Có nút radio để chọn tiếng Anh — giọng nam Charon, có A.M./P.M. — hoặc tiếng Việt — giọng nữ Sulafat; radio có nhãn, trạng thái đã/chưa chọn, gợi ý dễ hiểu cho TalkBack và lưu lựa chọn trong cài đặt Android.
+  - Khi chọn tiếng Việt, sau khi gõ đúng số tiếng theo giờ địa phương, chỉ phát một WAV `hour_vi_0` đến `hour_vi_23` theo giờ 24 giờ; không làm đổi luồng tiếng Anh khi chọn English.
+  - Bản tiếng Việt nêu rõ buổi sáng, buổi trưa, buổi chiều, buổi tối hoặc buổi đêm; chào buổi sáng lúc 06:00, chào buổi trưa lúc 12:00, chào buổi chiều lúc 13:00 và chúc ngủ ngon lúc nửa đêm. Có nút nghe thử đúng mẫu theo ngôn ngữ đã chọn.
+  - Giọng đọc là WAV đóng gói sẵn, không gọi Android Text-to-Speech và hoạt động ngoại tuyến. Plugin Android chép đủ 24 WAV tiếng Việt vào `android/app/src/main/res/raw`.
+  - Bằng chứng kiểm tra: 24 WAV giờ tiếng Việt và một WAV mẫu nghe thử được tạo bằng Sulafat `vi-VN`; `pnpm check`, `pnpm lint`, `pnpm test` đều đạt; kiểm tra WAV hợp lệ; Expo prebuild chép đủ 24 tài nguyên giờ vào Android raw và byte khớp tệp nguồn. Chưa có APK mới và chưa xác minh trên thiết bị thật.
+- [ ] **Giao diện Android và TalkBack trên thiết bị**
+  - Các màn hình và điều khiển cần nhận thao tác chạm, có nhãn/trạng thái TalkBack riêng, không gộp nút con thành một mục duy nhất.
+  - Source đã bỏ nhãn trợ năng bao trùm vùng cuộn, đặt vùng cuộn không gom các nút con, mở rộng vùng chạm và tách kiểm tra sẵn sàng báo thức khỏi khởi tạo audio/storage. Kiểm tra source trước đó đạt; radio ngôn ngữ mới cũng qua `pnpm check` và `pnpm lint`.
+  - Chưa xác minh thao tác chạm và điều hướng TalkBack trên điện thoại Android thật.
+- [x] **Báo theo giờ hệ thống Android và đúng số tiếng**
+  - Dùng đồng hồ/giờ địa phương của điện thoại; không dùng bộ đếm nội bộ tự trôi.
+  - Theo chu kỳ 12 giờ: 1 giờ gõ 1 tiếng, 2 giờ gõ 2 tiếng, 3 giờ gõ 3 tiếng, 4 giờ gõ 4 tiếng, 5 giờ gõ 5 tiếng, 6 giờ gõ 6 tiếng, 7 giờ gõ 7 tiếng, 8 giờ gõ 8 tiếng, 9 giờ gõ 9 tiếng, 10 giờ gõ 10 tiếng, 11 giờ gõ 11 tiếng, 12 giờ gõ 12 tiếng.
+  - Sau khi đủ tiếng chuông, đọc giờ theo ngôn ngữ đã chọn; tiếng Anh có hậu tố A.M./P.M.
+  - Lịch giờ chính xác được tái lập sau khởi động lại và cập nhật theo đổi giờ hệ thống/múi giờ; giải thích rõ nếu Android không cấp quyền báo thức chính xác.
+  - Native source và prebuild có receiver/service Android, quyền báo thức chính xác và sự kiện khởi động lại/đổi giờ/múi giờ. Chưa xác minh báo thức chạy thực tế trên điện thoại.
+- [x] **Chuông cổ điển có thể chọn và nghe thử**
+  - Có các loại tiếng chuông cổ điển để người dùng lựa chọn và nghe thử; mỗi lần báo giờ phát một tiếng chuông đã chọn.
+  - Big Ben là lựa chọn bổ sung; nguồn và giấy phép được ghi công trong ứng dụng.
+- [x] **Lời chào và giọng tiếng Anh riêng của ứng dụng**
+  - 6 giờ: “Good morning”; 1 giờ chiều: “Good afternoon”; 12:00 đêm: “Good night”.
+  - Lời chào phát sau khi chuông kết thúc, rồi đến câu đọc giờ và A.M./P.M.
+  - Câu đọc giờ/lời chào là WAV đóng gói sẵn; không gọi Android Text-to-Speech, không yêu cầu Internet hoặc gói voice trên điện thoại.
+- [x] **Giao diện cho người khiếm thị — source**
+  - Có nhãn/trạng thái dễ hiểu cho TalkBack, chữ lớn, tương phản cao và vùng chạm rộng. Kiểm thử thực tế TalkBack được theo dõi riêng ở mục thiết bị phía trên.
+- [ ] **APK mới và xác minh trên Android**
+  - APK debug tự chứa ARM64 cũ đã được kiểm tra tĩnh, SHA-256 `c0c22cf2d839bb3c1e45b282030e7344458411640f96718bbcbdd3ab79df330f`. Đây là bản cũ, không chứa Big Ben/khung giờ/kênh/A.M.-P.M./tiếng Việt mới và không được xem là APK cập nhật.
+  - Cấu hình source hiện nhắm chỉ `arm64-v8a`; Expo prebuild xác nhận `android/gradle.properties` có `reactNativeArchitectures=arm64-v8a` và không có `armeabi-v7a`. Không đưa ABI 32-bit vào APK tiếp theo, theo yêu cầu mới nhất.
+  - Theo quy trình Expo của dự án, build APK Android là thao tác của người dùng trong Dashboard; không chạy build phát hành trong Sandbox. Chưa có APK mới được tạo sau các thay đổi hiện tại.
+  - Gradle debug compile dừng trước biên dịch Kotlin do Sandbox không có Android SDK trong `ANDROID_HOME` hoặc `local.properties`.
+  - Chưa cài/chạy APK mới trên điện thoại thật; phát âm thanh, lịch báo thức và điều hướng TalkBack chưa được xác minh.
