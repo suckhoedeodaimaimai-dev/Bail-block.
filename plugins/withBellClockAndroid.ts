@@ -1,6 +1,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import {
+  withAppBuildGradle,
   withAndroidManifest,
   withDangerousMod,
   withMainApplication,
@@ -63,6 +64,20 @@ const withBellClockAndroid: ConfigPlugin = (config) => {
           },
         });
       }
+    }
+    return mod;
+  });
+
+  config = withAppBuildGradle(config, (mod) => {
+    const contents = mod.modResults.contents;
+    const marker = 'bundleCommand = "export:embed"';
+    const setting = /^\s*debuggableVariants\s*=.*$/m;
+    if (setting.test(contents)) {
+      mod.modResults.contents = contents.replace(setting, "    debuggableVariants = []");
+    } else if (contents.includes(marker)) {
+      mod.modResults.contents = contents.replace(marker, `${marker}\n    debuggableVariants = []`);
+    } else {
+      throw new Error("Could not configure embedded JavaScript bundle for Android debug builds");
     }
     return mod;
   });

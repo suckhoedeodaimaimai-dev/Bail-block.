@@ -60,6 +60,55 @@ jobs:
         run: ./gradlew --no-daemon assembleDebug
         working-directory: android
 
+      - name: Verify standalone ARM64 APK
+        run: |
+          set -euo pipefail
+          APK=android/app/build/outputs/apk/debug/app-debug.apk
+          "$ANDROID_HOME/build-tools/36.0.0/apksigner" verify --verbose --print-certs "$APK"
+          unzip -tq "$APK"
+          python3 - "$APK" <<'PY'
+          import collections
+          import hashlib
+          import pathlib
+          import sys
+          import zipfile
+
+          apk = pathlib.Path(sys.argv[1])
+          source_files = sorted(pathlib.Path("assets/sounds").glob("*.wav"))
+          if not source_files:
+              raise SystemExit("No source WAV audio files were found")
+          expected = collections.defaultdict(list)
+          for path in source_files:
+              expected[hashlib.sha256(path.read_bytes()).hexdigest()].append(path.name)
+          required_sizes = {path.stat().st_size for path in source_files}
+          found = collections.Counter()
+          with zipfile.ZipFile(apk) as archive:
+              names = archive.namelist()
+              libraries = [name for name in names if name.startswith("lib/") and name.endswith(".so")]
+              abis = {name.split("/")[1] for name in libraries}
+              if not libraries or abis != {"arm64-v8a"}:
+                  raise SystemExit(f"Expected arm64-v8a-only native libraries; found ABIs: {sorted(abis)}")
+              if "assets/index.android.bundle" not in names:
+                  raise SystemExit("Standalone JS bundle assets/index.android.bundle is missing")
+              for info in archive.infolist():
+                  if info.is_dir() or info.file_size not in required_sizes:
+                      continue
+                  digest = hashlib.sha256()
+                  with archive.open(info) as stream:
+                      for block in iter(lambda: stream.read(65536), b""):
+                          digest.update(block)
+                  key = digest.hexdigest()
+                  if key in expected:
+                      found[key] += 1
+              missing = []
+              for digest, filenames in expected.items():
+                  missing.extend(filenames[found[digest]:])
+              if missing:
+                  raise SystemExit("Bundled audio WAV files missing from APK: " + ", ".join(missing))
+              print(f"Verified {len(libraries)} ARM64 native libraries and embedded JS bundle.")
+              print(f"Verified all {len(source_files)} source WAV audio assets by SHA-256.")
+          PY
+
       - name: Upload ARM64 debug APK
         uses: actions/upload-artifact@v4
         with:
