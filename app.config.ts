@@ -147,6 +147,8 @@ const config = {
         android: {
           buildArchs: ["arm64-v8a"],
           minSdkVersion: 24,
+          compileSdkVersion: 36,
+          buildToolsVersion: "36.0.0",
         },
       },
     ],
