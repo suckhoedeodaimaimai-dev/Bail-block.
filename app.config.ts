@@ -116,6 +116,11 @@ const config = {
     "./plugins/withBellClockAndroid",
     "expo-asset",
     "expo-router",
+    "expo-font",
+    "expo-image",
+    "expo-secure-store",
+    "expo-status-bar",
+    "expo-web-browser",
     [
       "expo-audio",
       {
@@ -147,8 +152,8 @@ const config = {
         android: {
           buildArchs: ["arm64-v8a"],
           minSdkVersion: 24,
-          compileSdkVersion: 37,
-          buildToolsVersion: "37.0.0",
+          compileSdkVersion: 36,
+          buildToolsVersion: "36.0.0",
           targetSdkVersion: 36,
         },
       },
